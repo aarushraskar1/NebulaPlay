@@ -1,19 +1,21 @@
 # NebulaPlay
 
-A cinematic cloud-gaming landing page built with React, Vite, GSAP, Motion, Lenis, Tailwind CSS 4 and Lucide.
+A neon sci-fi cloud-gaming homepage prototype built with React 19, Vite 8, GSAP, Motion, Lenis, Tailwind CSS 4 and Lucide.
 
 ## Run in GitHub Codespaces
 
-1. Open this repository on GitHub.
-2. Select **Code → Codespaces → Create codespace on feat/cinematic-homepage** (or open an existing codespace on that branch).
-3. In the Codespaces terminal, run:
+1. Open the repository and select **Code → Codespaces → Create codespace**.
+2. Choose the `feat/cinematic-homepage` branch.
+3. In the Codespaces terminal run:
 
 ```bash
 npm install
 npm run dev
 ```
 
-4. Open the forwarded **5173** port from the **Ports** panel. Vite is configured to bind to `0.0.0.0`, so Codespaces can forward it.
+4. Open forwarded port **5173** from the **Ports** panel.
+
+The Vite server is configured to listen on `0.0.0.0` for Codespaces port forwarding.
 
 ## Run locally
 
@@ -22,12 +24,10 @@ Requires Node.js 20.19+ or 22.12+.
 ```bash
 git clone https://github.com/aarushraskar1/NebulaPlay.git
 cd NebulaPlay
-git checkout feat/cinematic-homepage
+git switch feat/cinematic-homepage
 npm install
 npm run dev
 ```
-
-Vite prints the local development URL (normally http://localhost:5173).
 
 ## Production build
 
@@ -36,19 +36,21 @@ npm run build
 npm run preview
 ```
 
-The production bundle is written to `dist/`.
+The production bundle is generated in `dist/`.
 
-## What's in the homepage
+## Homepage features
 
-- Responsive cinematic gaming hero and navigation
-- Animated title entrance, floating art and scroll reveals (GSAP)
-- Smooth scrolling (Lenis + GSAP ScrollTrigger)
-- Motion-powered game cards, mobile navigation and early-access modal
-- Game category filters
-- Responsive layouts and reduced-motion CSS support
+- Custom orbital **N** logo and SVG favicon.
+- Glassmorphism navigation with a working client-side game search.
+- Cinematic space background, animated star field and gradient lighting.
+- CSS-built 3D controller with orbital rings, floating platform and pointer-driven parallax.
+- Motion-powered floating elements, modal transitions and interactive feature panels.
+- Horizontally arranged trending game cards with spring-based 3D tilt and cursor shine.
+- Responsive desktop, tablet and mobile layouts.
+- Reduced-motion accessibility support.
 
-## Notes
+## Current scope
 
-This repository currently contains the **frontend homepage prototype**. The early-access form is demo-only and stores its confirmation in React state; no email is sent or saved to a backend. Real cloud-game streaming, authentication, billing, account management and a production game catalogue are not connected yet.
+This is a frontend landing-page prototype. The early-access form is demo-only and stores its confirmation in React state for the current session. No real game streaming, authentication, payments, persisted waitlist, or backend integration is connected yet.
 
-Game imagery is loaded from Unsplash URLs and Google Fonts are loaded from Google Fonts, so those assets require internet access in the browser.
+Game artwork and the cosmic hero background are loaded from Unsplash. Google Fonts are loaded from Google Fonts, so those assets need an internet connection in the browser.
