@@ -8,7 +8,9 @@ export default function HeroController() {
       <div className="portal-ring portal-ring-one" />
       <div className="portal-ring portal-ring-two" />
       <div className="controller-particles" aria-hidden="true">
-        {Array.from({ length: 16 }, (_, i) => <i key={i} style={{ '--particle-index': i }} />)}
+        {Array.from({ length: 16 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 37 + 9) % 100}%`, top: `${(i * 53 + 8) % 100}%` }} />
+        ))}
       </div>
       <div className="controller-platform">
         <div className="platform-top" />
