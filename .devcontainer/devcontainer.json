@@ -1,7 +1,9 @@
 {
   "name": "NebulaPlay",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
-  "forwardPorts": [5173],
+  "forwardPorts": [
+    5173
+  ],
   "portsAttributes": {
     "5173": {
       "label": "NebulaPlay Vite",
@@ -12,8 +14,8 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        " dbaeumer.vscode-eslint",
-        " esbenp.prettier-vscode"
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
       ]
     }
   }
