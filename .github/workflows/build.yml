@@ -1,0 +1,22 @@
+name: NebulaPlay CI
+
+on:
+  push:
+    branches: [main, feat/cinematic-homepage, feat/full-platform]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://nebulaplay:nebulaplay_dev@localhost:5432/nebulaplay?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run db:generate
+      - run: npm run build
+      - run: npm run check:api

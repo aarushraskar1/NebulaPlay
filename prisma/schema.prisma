@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String         @id @default(cuid())
+  name         String
+  email        String         @unique
+  passwordHash String
+  role         UserRole       @default(USER)
+  avatarUrl    String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     GameSession[]
+  subscriptions Subscription[]
+}
+
+model Game {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  title       String
+  summary     String
+  description String         @db.Text
+  genre       String
+  platform    String[]       @default([])
+  tags        String[]       @default([])
+  heroImage   String
+  cardImage   String
+  rating      Float          @default(4.5)
+  players     String         @default("Single player")
+  featured    Boolean        @default(false)
+  published   Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  sessions    GameSession[]
+}
+
+model Plan {
+  id             String         @id @default(cuid())
+  slug           String         @unique
+  name           String
+  description    String
+  priceMonthly   Int
+  priceYearly    Int
+  currency       String         @default("INR")
+  features       String[]
+  stripePriceId  String?
+  highlighted    Boolean        @default(false)
+  active         Boolean        @default(true)
+  subscriptions  Subscription[]
+}
+
+model Subscription {
+  id                   String   @id @default(cuid())
+  userId               String
+  planId               String
+  stripeSubscriptionId String   @unique
+  status               String   @default("PENDING")
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan                 Plan     @relation(fields: [planId], references: [id])
+  @@index([userId, status])
+}
+
+model GameSession {
+  id          String   @id @default(cuid())
+  userId      String
+  gameId      String
+  provider    String   @default("mock")
+  providerId  String?
+  status      String   @default("REQUESTED")
+  streamUrl   String?
+  startedAt   DateTime?
+  endedAt     DateTime?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game        Game     @relation(fields: [gameId], references: [id])
+  @@index([userId, createdAt])
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
