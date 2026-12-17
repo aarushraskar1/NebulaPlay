@@ -55,7 +55,7 @@ export default function App() {
         <div className="header-actions"><button className="login-btn" onClick={() => setShowWaitlist(true)}>Log in</button><button className="nav-cta" onClick={() => setShowWaitlist(true)}>Get early access <ArrowUpRight size={15} /></button></div>
         <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X /> : <Menu />}</button>
       </header>
-      <AnimatePresence>{menuOpen && <motion.div className="mobile-nav" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{navItems.map((item) => <a key={item} href="#games" onClick={() => setMenuOpen(false)}>{item}<ArrowUpRight size={16}/></a>)}<button onClick={() => { setMenuOpen(false); setShowWaitlist(true) }}>Get early access <ArrowRight size={16}/></button></motion.div>}</AnimatePresence>}
+      <AnimatePresence>{menuOpen && <motion.div className="mobile-nav" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{navItems.map((item) => <a key={item} href="#games" onClick={() => setMenuOpen(false)}>{item}<ArrowUpRight size={16}/></a>)}<button onClick={() => { setMenuOpen(false); setShowWaitlist(true) }}>Get early access <ArrowRight size={16}/></button></motion.div>}</AnimatePresence>
 
       <section className="hero" id="top">
         <div className="hero-grid" />
