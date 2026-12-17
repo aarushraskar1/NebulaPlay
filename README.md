@@ -107,8 +107,8 @@ npm run dev
 
 ## Implemented application features
 
-- Cinematic NebulaPlay homepage and custom SVG logo
-- Game catalogue search and genre filtering
+- Premium gaming-storefront homepage with charcoal surfaces, cinematic game photography, a restrained copper accent and custom SVG logo
+- Artwork-first game catalogue with search and genre filtering
 - Game detail pages
 - Account registration, login and current-user endpoint
 - Player dashboard with recent sessions and subscription status
@@ -118,7 +118,7 @@ npm run dev
 - Persistent early-access waitlist endpoint
 - Stripe subscription checkout and verified webhook handling when configured
 - Health endpoint and development WebSocket signalling echo
-- Responsive layouts, reduced-motion support and 3D card/controller effects
+- Consistent responsive styling across storefront, catalogue, auth, dashboard, membership, play and admin pages; reduced-motion support
 
 ## API route map
 
