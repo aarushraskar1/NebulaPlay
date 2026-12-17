@@ -13,7 +13,8 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.js",
-    "setup:local": "docker compose up -d postgres redis && npm run db:generate && npm run db:push && npm run db:seed"
+    "setup:local": "docker compose up -d postgres redis && npm run db:generate && npm run db:push && npm run db:seed",
+    "check:api": "node --input-type=module -e \"import('./server/app.js').then(async ({ buildServer }) => { const app = await buildServer(); await app.ready(); await app.close(); })\""
   },
   "dependencies": {
     "@fastify/cors": "^11.1.0",
