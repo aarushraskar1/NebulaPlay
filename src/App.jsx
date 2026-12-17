@@ -1,37 +1,56 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Menu, Play, ShieldCheck, Signal, Sparkles, X, Zap } from 'lucide-react'
+import {
+  ArrowRight, ArrowUpRight, Bell, ChevronRight, Cloud, Cpu, Gamepad2,
+  Globe2, Infinity as InfinityIcon, Menu, Monitor, Play, Search, ShieldCheck,
+  Sparkles, Smartphone, X, Zap
+} from 'lucide-react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
 import GameCard from './components/GameCard'
 import HeroController from './components/HeroController'
 
+gsap.registerPlugin(ScrollTrigger)
+
 const games = [
-  { title: 'Phantom Protocol', genre: 'TACTICAL · ACTION', tag: 'FEATURED', players: 'Co-op', rating: '4.9', image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1000&q=85' },
-  { title: 'Neon Velocity', genre: 'RACING · ARCADE', tag: 'TRENDING', players: 'Multiplayer', rating: '4.8', image: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1000&q=85' },
-  { title: 'The Last Frontier', genre: 'OPEN WORLD · RPG', tag: 'NEW RELEASE', players: 'Single player', rating: '4.9', image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=85' },
-  { title: 'Shadow Circuit', genre: 'SCI-FI · ADVENTURE', tag: 'COMMUNITY PICK', players: 'Co-op', rating: '4.7', image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1000&q=85' },
+  { title: 'Eclipse Protocol', genre: 'ACTION · ADVENTURE', tag: 'HOT RIGHT NOW', players: 'Co-op', rating: '4.9', image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1000&q=85' },
+  { title: 'Horizon Drift', genre: 'OPEN WORLD · RPG', tag: 'EDITOR PICK', players: 'Single player', rating: '4.8', image: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1000&q=85' },
+  { title: 'Shadowfall', genre: 'HERO · ACTION', tag: 'TRENDING', players: 'Multiplayer', rating: '4.9', image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1000&q=85' },
+  { title: 'Frostborn', genre: 'FANTASY · RPG', tag: 'NEW SEASON', players: 'Co-op', rating: '4.7', image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=85' },
+  { title: 'Neon District', genre: 'SCI-FI · ACTION', tag: 'COMMUNITY PICK', players: 'Multiplayer', rating: '4.8', image: 'https://images.unsplash.com/photo-1535223289827-42f1e9919769?auto=format&fit=crop&w=1000&q=85' },
 ]
 
-const navItems = ['Discover', 'Games', 'Membership', 'About']
+const navItems = [
+  { label: 'Home', href: '#top' },
+  { label: 'Games', href: '#games' },
+  { label: 'Cloud Gaming', href: '#features' },
+  { label: 'Pricing', href: '#membership' },
+  { label: 'About', href: '#about' },
+]
 
 export default function App() {
   useSmoothScroll()
-  const heroRef = useRef(null)
+  const pageRef = useRef(null)
   const heroVisualRef = useRef(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState('All games')
+  const [searchTerm, setSearchTerm] = useState('')
   const [showWaitlist, setShowWaitlist] = useState(false)
   const [email, setEmail] = useState('')
   const [joined, setJoined] = useState(false)
+
+  const visibleGames = useMemo(
+    () => games.filter((game) => game.title.toLowerCase().includes(searchTerm.toLowerCase())),
+    [searchTerm],
+  )
 
   function handleHeroPointerMove(event) {
     if (event.pointerType === 'touch' || !heroVisualRef.current) return
     const bounds = heroVisualRef.current.getBoundingClientRect()
     const x = (event.clientX - bounds.left) / bounds.width - 0.5
     const y = (event.clientY - bounds.top) / bounds.height - 0.5
-    heroVisualRef.current.style.setProperty('--scene-rotate-x', `${(-y * 11).toFixed(2)}deg`)
-    heroVisualRef.current.style.setProperty('--scene-rotate-y', `${(x * 15).toFixed(2)}deg`)
+    heroVisualRef.current.style.setProperty('--scene-rotate-x', `${(-y * 9).toFixed(2)}deg`)
+    heroVisualRef.current.style.setProperty('--scene-rotate-y', `${(x * 13).toFixed(2)}deg`)
     heroVisualRef.current.style.setProperty('--pointer-x', `${((x + 0.5) * 100).toFixed(1)}%`)
     heroVisualRef.current.style.setProperty('--pointer-y', `${((y + 0.5) * 100).toFixed(1)}%`)
   }
@@ -42,84 +61,158 @@ export default function App() {
     heroVisualRef.current.style.setProperty('--scene-rotate-y', '0deg')
   }
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from('.hero-kicker', { y: 20, opacity: 0, duration: 0.8, delay: 0.15, ease: 'power3.out' })
-      gsap.from('.hero-title-line', { yPercent: 115, opacity: 0, duration: 1.1, stagger: 0.12, delay: 0.25, ease: 'power4.out' })
-      gsap.from('.hero-copy, .hero-actions, .hero-stats', { y: 22, opacity: 0, duration: 0.8, stagger: 0.12, delay: 0.8, ease: 'power3.out' })
-      gsap.to('.controller-aura', { scale: 1.12, opacity: 0.72, duration: 4, repeat: -1, yoyo: true, ease: 'sine.inOut' })
-      gsap.to('.portal-ring-one', { rotation: 360, duration: 42, repeat: -1, ease: 'none' })
-      gsap.to('.portal-ring-two', { rotation: -360, duration: 56, repeat: -1, ease: 'none' })
-      gsap.to('.controller-platform', { y: 8, duration: 4.5, repeat: -1, yoyo: true, ease: 'sine.inOut' })
-      gsap.to('.controller-particles i', { y: 'random(-22,22)', x: 'random(-18,18)', opacity: 'random(0.25,0.95)', duration: 'random(2,4)', stagger: { each: 0.09, from: 'random' }, repeat: -1, yoyo: true, ease: 'sine.inOut' })
-      gsap.utils.toArray('.reveal-up').forEach((el) => {
-        gsap.fromTo(el, { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } })
-      })
-    }, heroRef)
-    return () => ctx.revert()
-  }, [])
-
-  const filteredGames = activeTab === 'All games' ? games : games.filter((g) => g.genre.toLowerCase().includes(activeTab.toLowerCase().split(' ')[0]))
-
-  function submitWaitlist(e) {
-    e.preventDefault()
+  function submitWaitlist(event) {
+    event.preventDefault()
     if (email.trim()) setJoined(true)
   }
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from('.hero-eyebrow', { y: 18, opacity: 0, duration: 0.7, delay: 0.1, ease: 'power3.out' })
+      gsap.from('.hero-title-line', { yPercent: 115, opacity: 0, duration: 1.05, stagger: 0.11, delay: 0.18, ease: 'power4.out' })
+      gsap.from('.hero-subtitle, .hero-description, .hero-actions, .hero-benefits', {
+        y: 24, opacity: 0, duration: 0.8, stagger: 0.1, delay: 0.65, ease: 'power3.out',
+      })
+      gsap.to('.hero-beam', { x: '150%', duration: 3.2, repeat: -1, repeatDelay: 1.4, ease: 'power2.inOut' })
+      gsap.to('.space-star', {
+        y: 'random(-22,22)', x: 'random(-12,12)', opacity: 'random(0.25,0.95)',
+        duration: 'random(2.8,5)', stagger: { each: 0.08, from: 'random' }, repeat: -1, yoyo: true, ease: 'sine.inOut',
+      })
+      gsap.utils.toArray('.reveal').forEach((element) => {
+        gsap.fromTo(element, { y: 35, opacity: 0 }, {
+          y: 0, opacity: 1, duration: 0.75, ease: 'power3.out',
+          scrollTrigger: { trigger: element, start: 'top 90%', once: true },
+        })
+      })
+    }, pageRef)
+    return () => ctx.revert()
+  }, [])
+
   return (
-    <main ref={heroRef}>
-      <div className="noise" aria-hidden="true" />
+    <main ref={pageRef} className="app-shell">
+      <div className="film-grain" aria-hidden="true" />
       <header className="site-header">
-        <a className="brand" href="#top" aria-label="NebulaPlay home"><img className="brand-logo" src="/nebulaplay-mark.svg" alt="" /><span>NEBULA<span className="brand-accent">PLAY</span></span></a>
+        <a className="brand" href="#top" aria-label="NebulaPlay home">
+          <img className="brand-logo" src="/nebulaplay-mark.svg" alt="" />
+          <span className="brand-word">NEBULA<span>PLAY</span></span>
+        </a>
+
         <nav className="desktop-nav" aria-label="Main navigation">
-          {navItems.map((item) => <a key={item} href={item === 'Games' ? '#games' : item === 'Membership' ? '#membership' : item === 'About' ? '#about' : '#top'}>{item}</a>)}
+          {navItems.map((item, index) => (
+            <a className={index === 0 ? 'active' : ''} href={item.href} key={item.label}>{item.label}</a>
+          ))}
         </nav>
-        <div className="header-actions"><button className="login-btn" onClick={() => setShowWaitlist(true)}>Log in</button><button className="nav-cta" onClick={() => setShowWaitlist(true)}>Get early access <ArrowUpRight size={15} /></button></div>
-        <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X /> : <Menu />}</button>
+
+        <div className="header-actions">
+          <label className="search-pill">
+            <Search size={15} />
+            <input aria-label="Search games" placeholder="Search games..." value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); if (event.target.value) document.querySelector('#games')?.scrollIntoView({ behavior: 'smooth' }) }} />
+            <kbd>⌘K</kbd>
+          </label>
+          <button className="icon-button notification-button" aria-label="Notifications" onClick={() => setShowWaitlist(true)}><Bell size={17}/><i /></button>
+          <button className="sign-in-button" onClick={() => setShowWaitlist(true)}>Sign in</button>
+        </div>
+
+        <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X /> : <Menu />}</button>
       </header>
-      <AnimatePresence>{menuOpen && <motion.div className="mobile-nav" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{navItems.map((item) => <a key={item} href="#games" onClick={() => setMenuOpen(false)}>{item}<ArrowUpRight size={16}/></a>)}<button onClick={() => { setMenuOpen(false); setShowWaitlist(true) }}>Get early access <ArrowRight size={16}/></button></motion.div>}</AnimatePresence>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav className="mobile-nav" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
+            {navItems.map((item) => <a href={item.href} key={item.label} onClick={() => setMenuOpen(false)}>{item.label}<ChevronRight size={15}/></a>)}
+            <button onClick={() => { setMenuOpen(false); setShowWaitlist(true) }}>Sign in <ArrowUpRight size={15}/></button>
+          </motion.nav>
+        )}
+      </AnimatePresence>
 
       <section className="hero" id="top">
+        <div className="cosmic-bg" />
         <div className="hero-grid" />
-        <div className="hero-glow hero-glow-one" /><div className="hero-glow hero-glow-two" />
-        <div className="hero-content">
-          <div className="hero-kicker"><span className="live-pulse" /> THE FUTURE OF PLAY IS HERE <span className="kicker-line" /></div>
-          <h1><span className="hero-title-line">YOUR WORLD.</span><span className="hero-title-line title-outline">NO LIMITS<span className="title-period">.</span></span></h1>
-          <p className="hero-copy">Jump into the games you love, on the screens you own.<br className="desktop-break" /> No downloads. No waiting. Just <strong>press play.</strong></p>
-          <div className="hero-actions"><button className="primary-btn" onClick={() => setShowWaitlist(true)}>Enter the arena <ArrowRight size={18}/></button><a className="secondary-btn" href="#games"><span className="play-outline"><Play size={12} fill="currentColor"/></span> Explore games</a></div>
-          <div className="hero-stats"><div><strong>4K</strong><span>ULTRA HD READY</span></div><i/><div><strong>120<span className="stat-unit">FPS</span></strong><span>FLUID GAMEPLAY</span></div><i/><div><strong>0</strong><span>DOWNLOADS NEEDED</span></div></div>
+        <div className="hero-glow hero-glow-left" />
+        <div className="hero-glow hero-glow-right" />
+        <div className="star-field" aria-hidden="true">
+          {Array.from({ length: 34 }, (_, i) => <i className="space-star" key={i} style={{ left: `${(i * 29 + 7) % 100}%`, top: `${(i * 47 + 11) % 100}%`, animationDelay: `${(i % 7) * -0.6}s` }} />)}
         </div>
-        <div
-          className="hero-visual"
-          ref={heroVisualRef}
-          onPointerMove={handleHeroPointerMove}
-          onPointerLeave={resetHeroPointer}
-          aria-label="Interactive three-dimensional gaming controller"
-        >
+
+        <div className="hero-copy">
+          <div className="hero-eyebrow"><span className="eyebrow-bolt"><Zap size={12} fill="currentColor"/></span> NEXT-GEN CLOUD GAMING</div>
+          <h1><span className="hero-title-line">NEBULA<span>PLAY</span></span></h1>
+          <h2 className="hero-subtitle">Play Instantly. Anywhere. Anytime.</h2>
+          <p className="hero-description">Stream the worlds you love in stunning detail, powered by next-generation cloud technology. Your next adventure is one click away.</p>
+          <div className="hero-actions">
+            <button className="primary-btn" onClick={() => setShowWaitlist(true)}><Play size={15} fill="currentColor"/> Start Playing <ArrowRight size={17}/></button>
+            <a className="secondary-btn" href="#games"><span><Gamepad2 size={16}/></span> Explore Games</a>
+          </div>
+          <div className="hero-benefits">
+            <div><Zap size={17}/><span>Ultra Low Latency</span></div>
+            <div><Cloud size={19}/><span>4K Streaming</span></div>
+            <div><Globe2 size={17}/><span>Play Anywhere</span></div>
+          </div>
+        </div>
+
+        <div className="hero-visual" ref={heroVisualRef} onPointerMove={handleHeroPointerMove} onPointerLeave={resetHeroPointer}>
+          <div className="visual-spotlight" />
           <HeroController />
+          <div className="hero-floating-card cloud-card"><span className="floating-icon"><Cloud size={20}/></span><span><b>Cloud Gaming</b><small>AAA games instantly</small></span><i className="status-dot"/></div>
+          <div className="hero-floating-card speed-card"><span className="floating-icon"><Zap size={18}/></span><span><b>Ultra Fast</b><small>Low latency play</small></span><i className="status-dot"/></div>
+          <div className="hero-beam" />
         </div>
-        <a href="#games" className="scroll-cue"><span className="scroll-icon"><ArrowDown size={14}/></span> SCROLL TO EXPLORE</a>
-        <div className="hero-side-label">PLAY WITHOUT BOUNDARIES — EST. 2026</div>
+
+        <div className="hero-bottom-glow" />
+        <div className="hero-edge-label">PLAY WITHOUT LIMITS <span>—</span> NEBULAPLAY CLOUD</div>
       </section>
 
-      <section className="trust-strip" id="about"><span>YOUR GAMES. YOUR DEVICES.</span><div className="trust-items"><span><Zap size={15}/> POWERED BY THE CLOUD</span><span><ShieldCheck size={15}/> YOUR PROGRESS, SAVED</span><span><Signal size={15}/> BUILT FOR SPEED</span></div></section>
-
-      <section className="games-section section-pad" id="games">
-        <div className="section-heading reveal-up"><div><div className="eyebrow"><span/> THE PLAYGROUND</div><h2>FIND YOUR <em>NEXT</em><br/>OBSESSION.</h2></div><a href="#membership" className="text-link">Explore the library <ArrowUpRight size={17}/></a></div>
-        <div className="game-toolbar reveal-up"><div className="game-tabs">{['All games', 'Action', 'Racing', 'Open world'].map((tab) => <button key={tab} className={activeTab === tab ? 'active' : ''} onClick={() => setActiveTab(tab)}>{tab}</button>)}</div><span className="library-count">CURATED FOR YOUR NEXT SESSION <ChevronDown size={14}/></span></div>
-        <div className="games-grid">{(filteredGames.length ? filteredGames : games).map((game, i) => <GameCard game={game} index={i} key={game.title}/>)}</div>
+      <section className="trending-section" id="games">
+        <div className="trending-heading reveal">
+          <div className="trending-title"><span className="flame-mark">✦</span><div><small>THE COMMUNITY FAVOURITES</small><h2>TRENDING <em>NOW</em></h2></div></div>
+          <a href="#features" className="view-all">View all games <ArrowRight size={15}/></a>
+        </div>
+        <div className="games-rail">
+          {visibleGames.length ? visibleGames.map((game, index) => <GameCard game={game} index={index} key={game.title}/>) : <div className="no-games">No games match “{searchTerm}”. Try another title.</div>}
+        </div>
       </section>
 
-      <section className="feature-section section-pad" id="membership">
-        <div className="feature-visual reveal-up"><img src="https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=1200&q=85" alt="Gaming setup with vivid ambient lighting"/><div className="feature-overlay"/><div className="feature-stamp"><Sparkles size={16}/> THE NEXT LEVEL</div></div>
-        <div className="feature-copy reveal-up"><div className="eyebrow"><span/> POWER UP</div><h2>BIG GAMES.<br/><em>ZERO</em> BARRIERS.</h2><p>Your setup shouldn't hold you back. NebulaPlay is being built to bring high-performance gaming to the devices you already have.</p><ul><li><span><Zap size={16}/></span> Instant access, no massive downloads</li><li><span><Signal size={16}/></span> Smooth play across your screens</li><li><span><ShieldCheck size={16}/></span> Pick up where you left off</li></ul><button className="primary-btn" onClick={() => setShowWaitlist(true)}>Get launch updates <ArrowRight size={18}/></button></div>
+      <section className="feature-strip" id="features">
+        <motion.article className="feature-tile gpu-tile reveal" whileHover={{ y: -6, scale: 1.012 }} transition={{ duration: 0.25 }}>
+          <div className="feature-art gpu-art"><div className="gpu-chip"><Cpu size={42}/><span>NP / GPU</span></div><div className="gpu-circuit"/></div>
+          <div className="feature-tile-copy"><span className="feature-kicker">POWERED FOR PERFORMANCE</span><h3>Powered by<br/><em>next-gen GPUs</em></h3><p>Big worlds. Beautiful detail. No hardware limits.</p><a href="#membership">Discover more <ArrowUpRight size={14}/></a></div>
+        </motion.article>
+        <motion.article className="feature-tile device-tile reveal" whileHover={{ y: -6, scale: 1.012 }} transition={{ duration: 0.25 }}>
+          <div className="feature-art device-art"><div className="device-orbit"><Monitor size={48}/><Smartphone size={25}/></div><div className="device-glow"/></div>
+          <div className="feature-tile-copy"><span className="feature-kicker">ONE ACCOUNT. EVERY SCREEN.</span><h3>Play on <em>any device</em></h3><p>PC, Mac, mobile, tablet and more.</p><a href="#about">See how it works <ArrowUpRight size={14}/></a></div>
+        </motion.article>
+        <motion.article className="feature-tile unlimited-tile reveal" whileHover={{ y: -6, scale: 1.012 }} transition={{ duration: 0.25 }}>
+          <div className="feature-art infinity-art"><InfinityIcon size={116}/><div className="infinity-rings"/></div>
+          <div className="feature-tile-copy"><span className="feature-kicker">YOUR LIBRARY, YOUR RULES</span><h3>Unlimited <em>gaming</em></h3><p>No downloads. No waiting. Just play.</p><a href="#membership">Explore membership <ArrowUpRight size={14}/></a></div>
+        </motion.article>
       </section>
 
-      <section className="cta-section section-pad"><div className="cta-glow"/><div className="eyebrow reveal-up"><span/> YOUR NEXT ADVENTURE STARTS HERE</div><h2 className="reveal-up">READY PLAYER <em>ONE?</em></h2><p className="reveal-up">Be first in line when NebulaPlay opens its doors.</p><button className="primary-btn reveal-up" onClick={() => setShowWaitlist(true)}>Join the early access list <ArrowRight size={18}/></button><div className="cta-coordinate">18° 31' N &nbsp; 73° 51' E &nbsp; / &nbsp; THE CLOUD IS CLOSER THAN YOU THINK</div></section>
+      <section className="membership-strip" id="membership">
+        <div><span className="membership-orb"><Sparkles size={18}/></span><span><b>Ready to enter the Nebula?</b><small>Get launch updates and be first through the portal.</small></span></div>
+        <button className="membership-cta" onClick={() => setShowWaitlist(true)}>Get early access <ArrowRight size={16}/></button>
+      </section>
 
-      <footer className="footer"><a className="brand" href="#top"><img className="brand-logo" src="/nebulaplay-mark.svg" alt="" /><span>NEBULA<span className="brand-accent">PLAY</span></span></a><span>© 2026 NEBULAPLAY. BUILT FOR THE NEXT LEVEL.</span><div><a href="#about">About</a><a href="#membership">Membership</a><a href="#top">Back to top ↑</a></div></footer>
+      <footer className="footer" id="about">
+        <a className="brand" href="#top"><img className="brand-logo" src="/nebulaplay-mark.svg" alt=""/><span className="brand-word">NEBULA<span>PLAY</span></span></a>
+        <span>© 2026 NEBULAPLAY. BUILT FOR THE NEXT LEVEL.</span>
+        <div><a href="#games">Games</a><a href="#features">Cloud gaming</a><a href="#top">Back to top ↑</a></div>
+      </footer>
 
-      <AnimatePresence>{showWaitlist && <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowWaitlist(false)}><motion.div className="waitlist-modal" initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.98 }} transition={{ duration: 0.3 }} onClick={(e) => e.stopPropagation()}><button className="modal-close" onClick={() => setShowWaitlist(false)} aria-label="Close"><X size={19}/></button><div className="eyebrow"><span/> EARLY ACCESS</div>{joined ? <><h3>YOU'RE<br/><em>ON THE LIST.</em></h3><p>Thanks for your interest. This demo has recorded your sign-up locally for this session.</p><button className="primary-btn" onClick={() => setShowWaitlist(false)}>Back to NebulaPlay <ArrowRight size={17}/></button></> : <><h3>GET IN<br/><em>BEFORE LAUNCH.</em></h3><p>Join the NebulaPlay early access list and be part of the next era of gaming.</p><form onSubmit={submitWaitlist}><label htmlFor="email">EMAIL ADDRESS</label><input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required/><button className="primary-btn" type="submit">Request early access <ArrowRight size={17}/></button></form><small className="modal-note">No spam. Just launch news and access updates.</small></>}</motion.div></motion.div>}</AnimatePresence>
+      <AnimatePresence>
+        {showWaitlist && (
+          <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowWaitlist(false)}>
+            <motion.div className="waitlist-modal" initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.98 }} transition={{ duration: 0.3 }} onClick={(event) => event.stopPropagation()}>
+              <button className="modal-close" onClick={() => setShowWaitlist(false)} aria-label="Close"><X size={19}/></button>
+              <div className="eyebrow"><span/> EARLY ACCESS</div>
+              {joined ? (
+                <><h3>YOU'RE<br/><em>ON THE LIST.</em></h3><p>Thanks for your interest. This demo records your sign-up locally for this session.</p><button className="primary-btn" onClick={() => setShowWaitlist(false)}>Back to NebulaPlay <ArrowRight size={17}/></button></>
+              ) : (
+                <><h3>GET IN<br/><em>BEFORE LAUNCH.</em></h3><p>Join the NebulaPlay early access list and be part of the next era of gaming.</p><form onSubmit={submitWaitlist}><label htmlFor="email">EMAIL ADDRESS</label><input id="email" type="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required/><button className="primary-btn" type="submit">Request early access <ArrowRight size={17}/></button></form><small className="modal-note">No spam. Just launch news and access updates.</small></>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   )
 }
