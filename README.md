@@ -40,8 +40,16 @@ NebulaPlay is a full-stack cloud-gaming product starter with a cinematic marketi
 ## Run in GitHub Codespaces
 
 1. Open the repository and choose **Code → Codespaces → Create codespace**.
-2. Select the `feat/full-platform` branch.
-3. In the Codespaces terminal:
+2. Select the `feat/full-platform` branch. The devcontainer includes the official Docker-in-Docker feature so Docker CLI and Compose are available inside the Codespace.
+3. If you already created a Codespace before this Docker feature was added, run **Codespaces: Rebuild Container** from the VS Code Command Palette (`Ctrl+Shift+P`) and wait for the rebuild to finish. Rebuilding is required; a normal terminal restart will not install the feature.
+4. Verify Docker is available:
+
+```bash
+docker version
+docker compose version
+```
+
+5. In the Codespaces terminal:
 
 ```bash
 cp .env.example .env
@@ -53,7 +61,7 @@ npm run db:seed
 npm run dev
 ```
 
-4. Open forwarded port **5173** for the website. The API runs on port **3001**; check `/api/health`.
+6. Open forwarded port **5173** for the website. The API runs on port **3001**; check `/api/health`.
 
 Codespaces forwards ports 5173, 3001, 5432 and 6379. Vite proxies `/api` to Fastify.
 
