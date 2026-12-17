@@ -1,12 +1,29 @@
 {
   "name": "NebulaPlay Full Stack",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
-  "forwardPorts": [5173, 3001, 5432, 6379],
+  "forwardPorts": [
+    5173,
+    3001,
+    5432,
+    6379
+  ],
   "portsAttributes": {
-    "5173": { "label": "NebulaPlay Web", "onAutoForward": "openBrowser" },
-    "3001": { "label": "NebulaPlay API", "onAutoForward": "silent" },
-    "5432": { "label": "PostgreSQL", "onAutoForward": "silent" },
-    "6379": { "label": "Redis", "onAutoForward": "silent" }
+    "3001": {
+      "label": "NebulaPlay API",
+      "onAutoForward": "silent"
+    },
+    "5173": {
+      "label": "NebulaPlay Web",
+      "onAutoForward": "openBrowser"
+    },
+    "5432": {
+      "label": "PostgreSQL",
+      "onAutoForward": "silent"
+    },
+    "6379": {
+      "label": "Redis",
+      "onAutoForward": "silent"
+    }
   },
   "postCreateCommand": "npm install",
   "customizations": {
@@ -16,6 +33,12 @@
         "esbenp.prettier-vscode",
         "Prisma.prisma"
       ]
+    }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "moby": true,
+      "dockerDashComposeVersion": "latest"
     }
   }
 }
